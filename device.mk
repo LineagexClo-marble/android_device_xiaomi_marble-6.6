@@ -197,6 +197,7 @@ PRODUCT_COPY_FILES += \
 
 # Device-specific settings
 PRODUCT_PACKAGES += \
+    XiaomiKeyHandler \
     XiaomiParts
 
 # DRM
@@ -328,6 +329,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     CarrierConfigResCommon \
     FrameworksResCommon \
+    LineageSdkKeyhandler \
     SettingsResCommon \
     SystemUIResCommon \
     TelephonyResCommon \
