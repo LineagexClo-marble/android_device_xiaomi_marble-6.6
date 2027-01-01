@@ -23,7 +23,6 @@ TARGET_COMMON_QTI_COMPONENTS := \
     telephony \
     usb \
     vibrator \
-    wfd \
     wlan
 
 # The newer perf component only has configs for sun
@@ -173,7 +172,7 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.composer-service \
     vendor.qti.hardware.display.snapalloc-impl \
 
-# Required by the QTI perf and wfd components
+# Required by the QTI perf component
 PRODUCT_PACKAGES += \
     android.hardware.thermal-V2-ndk \
     libdisplayconfig.system.qti \

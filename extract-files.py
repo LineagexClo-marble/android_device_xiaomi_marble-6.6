@@ -97,9 +97,21 @@ lib_fixups: lib_fixups_user_type = {
         'libqti-perfd-client',
         'vendor.qti.qspmhal-V1-ndk',
     ): lib_fixup_remove,
+    # Shipped as plain copies by the QTI av component
+    (
+        'libmmosal',
+        'libmmparser_lite',
+    ): lib_fixup_remove,
 }
 
 blob_fixups: blob_fixups_user_type = {
+    'system/framework/WfdCommon.jar': blob_fixup()
+        .apktool_patch('blob-patches/WfdCommon.patch'),
+    'system_ext/lib64/libwfdservice.so': blob_fixup()
+        .replace_needed(
+            'android.media.audio.common.types-V4-cpp.so',
+            'android.media.audio.common.types-V5-cpp.so',
+        ),
     (
         'vendor/bin/hw/android.hardware.security.keymint-service-qti',
         'vendor/lib64/libqtikeymint.so',
