@@ -9,7 +9,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Add common definitions for Qualcomm
-$(call inherit-product, hardware/qcom-caf/common/common.mk)
+TARGET_BOARD_PLATFORM := taro
+TARGET_KERNEL_VERSION := 6.6
+$(call inherit-product, device/qcom/common/common.mk)
 
 # Enable project quotas and casefolding for emulated storage without sdcardfs
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
@@ -25,6 +27,9 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 
 # Inherit from the proprietary version
 $(call inherit-product, vendor/xiaomi/marble/marble-vendor.mk)
+
+# Inherit from MiuiCamera
+$(call inherit-product-if-exists, device/xiaomi/miuicamera-marble/device.mk)
 
 # A/B
 AB_OTA_POSTINSTALL_CONFIG += \
@@ -54,7 +59,7 @@ PRODUCT_PACKAGES += \
     libaudiocorehal.qti \
     libaudioeffecthal.qti \
     libsoundtriggerhal.qti \
-    qtiaudiohalvendorextn
+    libaudiohalvendorextn
 
 PRODUCT_PACKAGES += \
     audioadsprpcd
@@ -86,6 +91,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     firmware_aw_cali.bin_symlink
 
+$(call soong_config_set,qtiaudio,headers_namespace,hardware/qcom-caf/sm8450-6.6)
+$(call soong_config_set,qtiaudio,libarpal_namespace,hardware/qcom-caf/sm8450-6.6)
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_ukee/audio_policy_configuration.xml \
     $(LOCAL_PATH)/audio/microphone_characteristics.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_ukee/microphone_characteristics.xml \
@@ -115,6 +123,9 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.midi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.midi.xml
 
 # Bluetooth
+# The impl comes in through libaudiocorehal, Neoteric only registers it with this set
+$(call soong_config_set_bool,android_hardware_bluetooth_audio,allow_aosp_provider,true)
+
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
     frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml
@@ -140,7 +151,6 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.allocator-service \
     vendor.qti.hardware.display.composer-service \
     vendor.qti.hardware.display.snapalloc-impl \
-    vendor.qti.hardware.memtrack-service
 
 PRODUCT_PACKAGES += \
     init.qti.display_boot.rc \
@@ -320,15 +330,7 @@ PRODUCT_PACKAGES += \
     SettingsProviderResXiaomi \
     SettingsResXiaomi
 
-PRODUCT_PACKAGES += \
-    NcmTetheringOverlay
-
 # Partitions
-PRODUCT_PACKAGES += \
-    vendor_bt_firmware_mountpoint \
-    vendor_dsp_mountpoint \
-    vendor_firmware_mnt_mountpoint
-
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
 # Perf
@@ -336,9 +338,6 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/perf/perfconfigstore.xml:$(TARGET_COPY_OUT_VENDOR)/etc/perf/perfconfigstore.xml
 
 # Power
-PRODUCT_PACKAGES += \
-    android.hardware.power-service-qti
-
 PRODUCT_COPY_FILES += \
     vendor/qcom/opensource/power/config/taro/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml
 
@@ -368,10 +367,17 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/sku_ukee/android.hardware.sensor.stepcounter.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/sku_ukee/android.hardware.sensor.stepdetector.xml
 
+# Keep the kernel platform build tools out of Soong
+PRODUCT_SOURCE_ROOT_DIRS += -kernel/platform
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
-    hardware/xiaomi
+    hardware/qcom/wlan/qcwcn \
+    hardware/qcom/wlan/qcwcn/wpa_supplicant_8_lib \
+    hardware/xiaomi \
+    vendor/qcom/opensource/audio-hal/st-hal-ar \
+    vendor/qcom/opensource/data-ipa-cfg-mgr
 
 # System properties
 PRODUCT_COPY_FILES += \
@@ -400,14 +406,12 @@ PRODUCT_PACKAGES += \
     qti-telephony-utils-prd \
     qti_telephony_utils.xml \
     qti_telephony_utils_prd.xml \
-    telephony-ext \
     xiaomi-telephony-stub
 
 PRODUCT_PACKAGES += \
     qcrilNrDb_vendor
 
 PRODUCT_BOOT_JARS += \
-    telephony-ext \
     xiaomi-telephony-stub
 
 PRODUCT_COPY_FILES += \
@@ -496,8 +500,7 @@ PRODUCT_PACKAGES += \
     hostapd_cli \
     libwifi-hal-qcom \
     wpa_cli \
-    wpa_supplicant \
-    wpa_supplicant.conf
+    wpa_supplicant
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/wlan/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \

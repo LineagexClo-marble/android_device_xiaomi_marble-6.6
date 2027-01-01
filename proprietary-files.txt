@@ -1232,7 +1232,6 @@ vendor/lib64/libgoodixhwfingerprint.so
 vendor/etc/init.qti.fm.sh|0ac820dd85ebdf5fa73b5e971f6787ff35ceb65d
 vendor/etc/init/init.qti.fm.rc|4f5459058debbea76991e69f8522126f6655fd3b
 vendor/lib64/hw/vendor.qti.hardware.fm@1.0-impl.so|bfbc3a85f75aec27b5f2f1aee0ba9ac9a3ac1106
-vendor/lib64/vendor.qti.hardware.fm@1.0.so|9e3a57afe69bdfad86884c58e64821a95a5210ba
 
 # Gatekeeper - from diting OS3.0.7.0.VLFMIXM
 vendor/bin/hw/android.hardware.gatekeeper@1.0-service-qti|474d81249f788ce85c9a5454ab89b3361941c476
@@ -1407,6 +1406,12 @@ vendor/lib64/libsn100u_fw.so|3f2e06db925881ef846e93b39d2d5563ad8e0995
 vendor/etc/libnfc-nci.conf
 vendor/etc/libnfc-nxp.conf
 vendor/etc/libnfc-nxp_RF.conf:vendor/libnfc-nxp_RF.conf
+
+# Perf - interfaces, from vendor/qcom/common
+vendor/lib64/vendor.qti.hardware.perf@2.0.so|546f69833af1e3057a6ff388276665dbaa54494a
+vendor/lib64/vendor.qti.hardware.perf@2.1.so|12fa6988479d4c3a13189fd774e81bce4fec8639
+vendor/lib64/vendor.qti.hardware.perf@2.2.so|65587b1a271e7cd9136e7c798d7e8cf80f4eab93
+vendor/lib64/vendor.qti.hardware.perf@2.3.so|f3e074d66d07fe6ff53b9a488cc8e6f79499f5a3
 
 # Perf - from diting OS3.0.7.0.VLFMIXM
 vendor/bin/hw/vendor.qti.hardware.perf-hal-service|a7de0c554f750af6fa4fe9dadf7404d327697b92

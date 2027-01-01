@@ -40,7 +40,7 @@ Result SensorNotifier::initializeSensorQueue(std::string typeAsString, bool wake
         return listRet.isOk() ? res : Result::UNKNOWN_ERROR;
     }
     auto it = std::find_if(sensorList.begin(), sensorList.end(),
-                           [this, &typeAsString, &wakeup](const SensorInfo& sensor) {
+                           [&typeAsString, &wakeup](const SensorInfo& sensor) {
                                return (sensor.typeAsString == typeAsString) &&
                                       ((sensor.flags & SensorFlagBits::WAKE_UP) == wakeup);
                            });

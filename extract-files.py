@@ -30,11 +30,7 @@ from extract_utils.utils import run_cmd
 namespace_imports = [
     'device/xiaomi/marble',
     'hardware/qcom-caf/sm8450-6.6',
-    'hardware/qcom-caf/wlan',
     'hardware/xiaomi',
-    'vendor/qcom/opensource/commonsys/display',
-    'vendor/qcom/opensource/commonsys-intf/display',
-    'vendor/qcom/opensource/dataservices',
 ]
 
 

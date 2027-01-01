@@ -14,6 +14,16 @@ cc_library_shared {
 }
 
 cc_library_shared {
+    name: "libnetmgrportutils_shim",
+    vendor: true,
+    srcs: ["unbindable_ports.cpp"],
+    shared_libs: [
+        "libcom.android.tethering.connectivity_native",
+        "liblog",
+    ],
+}
+
+cc_library_shared {
     name: "libsnpe_cxxabi_shim",
     vendor: true,
     compile_multilib: "64",
@@ -23,4 +33,12 @@ cc_library_shared {
         "liblog",
     ],
     cflags: ["-Wall", "-Wextra", "-Werror"],
+}
+
+install_symlink {
+    name: "CneApp.libvndfwk_detect_jni.qti_vendor_symlink",
+    vendor: true,
+    installed_location: "app/CneApp/lib/arm64/libvndfwk_detect_jni.qti_vendor.so",
+    symlink_target: "/vendor/lib64/libvndfwk_detect_jni.qti_vendor.so",
+    required: ["libvndfwk_detect_jni.qti_vendor"],
 }
