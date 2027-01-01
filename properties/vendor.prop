@@ -189,9 +189,6 @@ debug.c2.use_dmabufheaps=1
 debug.stagefright.c2inputsurface=-1
 media.c2.hal.selection=aidl
 
-# Perf
-ro.vendor.extension_library=libqti-perfd-client.so
-
 # Radio
 persist.dbg.volte_avail_ovr=1
 persist.dbg.vt_avail_ovr=1
@@ -223,18 +220,6 @@ persist.vendor.ssr.restart_level=ALL_ENABLE
 
 # System properties
 ro.product.property_source_order=odm,vendor,product,system_ext,system
-
-# USB
-sys.usb.mtp.batchcancel=1
-vendor.usb.controller=a600000.dwc3
-vendor.usb.diag.func.name=ffs
-vendor.usb.dpl.inst.name=dpl
-vendor.usb.qdss.inst.name=qdss_sw
-vendor.usb.rmnet.func.name=gsi
-vendor.usb.rmnet.inst.name=rmnet
-vendor.usb.rndis.func.name=gsi
-vendor.usb.use_ffs_mtp=1
-vendor.usb.use_gadget_hal=1
 
 # Media (64-bit mediaserver)
 ro.mediaserver.64b.enable=true
