@@ -177,7 +177,8 @@ PRODUCT_PACKAGES += \
     android.hardware.thermal-V2-ndk \
     libdisplayconfig.system.qti \
     libgralloc.system.qti \
-    vendor.display.config@1.0.vendor
+    vendor.display.config@1.0.vendor \
+    vendor.qti.hardware.display.config-V12-ndk
 
 PRODUCT_PACKAGES += \
     init.qti.display_boot.rc \
