@@ -1377,8 +1377,6 @@ vendor/etc/libnfc-nxp.conf
 vendor/etc/libnfc-nxp_RF.conf:vendor/libnfc-nxp_RF.conf
 
 # Perf - from diting OS3.0.7.0.VLFMIXM
-vendor/etc/perf/perfboostselection.xml|56bf854c9208040bac54850c2c6701042aea2687
-vendor/etc/perf/thermal-boost.conf|a8edacde31c211c09e71b1c9b836e9990c214474
 vendor/lib64/libthermalclient.so|cf6b84f55093bec854238386e15b02ef961cc72c
 vendor/lib64/vendor.qti.memory.pasrmanager@1.0.so|1d5d97dd4702f1e5c0acbdbba78a793d9fe14298
 vendor/lib64/vendor.qti.memory.pasrmanager@1.1.so|e467944218f4334ab977b6480fd8df7d07acc4a3

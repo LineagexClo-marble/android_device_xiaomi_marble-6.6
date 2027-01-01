@@ -32,7 +32,6 @@ TARGET_USE_AIDL_QTI_BT_AUDIO := true
 
 # Device configs, must precede the QTI components so that these win
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/perf/perfconfigstore.xml:$(TARGET_COPY_OUT_VENDOR)/etc/perf/perfconfigstore.xml \
     $(LOCAL_PATH)/wlan/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \
     $(LOCAL_PATH)/wlan/WCNSS_qcom_cfg_qca6490.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/qca6490/WCNSS_qcom_cfg.ini \
     $(LOCAL_PATH)/wlan/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf
@@ -173,6 +172,13 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.allocator-service \
     vendor.qti.hardware.display.composer-service \
     vendor.qti.hardware.display.snapalloc-impl \
+
+# Required by the QTI perf and wfd components
+PRODUCT_PACKAGES += \
+    android.hardware.thermal-V2-ndk \
+    libdisplayconfig.system.qti \
+    libgralloc.system.qti \
+    vendor.display.config@1.0.vendor
 
 PRODUCT_PACKAGES += \
     init.qti.display_boot.rc \
