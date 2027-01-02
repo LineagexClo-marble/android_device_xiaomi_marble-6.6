@@ -107,6 +107,9 @@ lib_fixups: lib_fixups_user_type = {
 blob_fixups: blob_fixups_user_type = {
     'system/framework/WfdCommon.jar': blob_fixup()
         .apktool_patch('blob-patches/WfdCommon.patch'),
+    'system_ext/lib64/libwfdavenhancements.so': blob_fixup()
+        .binary_regex_replace(b'\xe8\xc3\x40\xb9', b'\xe8\xc7\x40\xb9')
+        .binary_regex_replace(b'\xf4\xc3\x40\xb9', b'\xf4\xc7\x40\xb9'),
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .replace_needed(
             'android.media.audio.common.types-V4-cpp.so',
@@ -170,6 +173,10 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/sensors/udals-model.json': blob_fixup().call(
         fixup_model, need_tmp_dir=False
     ),
+    'vendor/etc/wfdconfig.xml': blob_fixup()
+        .regex_replace('<UIBCValid>0<', '<UIBCValid>1<')
+        .regex_replace('<M4Enable>0<', '<M4Enable>1<')
+        .regex_replace('<USB>1<', '<USB>11<'),
     'vendor/lib64/hw/camera.qcom.so': blob_fixup()
         .add_needed('libcamximageformatutils_shim.so'),
     (
