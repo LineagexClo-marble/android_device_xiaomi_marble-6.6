@@ -306,12 +306,6 @@ bool UDalsStockModel::loadFromStrings(const std::string& modelJson, const std::s
         return false;
     }
 
-    int msgUnknown1 = 2;
-    if (!parseOptionalNonNegInt(cModel, "msg_unknown1", &msgUnknown1)) {
-        return false;
-    }
-    parsed.mDefaultMsgUnknown1 = static_cast<uint32_t>(msgUnknown1);
-
     const double gamma = cModel["gamma"].asDouble();
     if (!std::isfinite(gamma) || gamma < 1.0 || gamma > 4.0) {
         return false;

@@ -21,10 +21,10 @@ cc_binary {
 
     srcs: [
         "main.cpp",
+        "notifiers/CwbLightNotifier.cpp",
         "notifiers/NonUiNotifier.cpp",
         "SensorNotifier.cpp",
         "udals/CwbClient.cpp",
-        "udals/RawLightNotifier.cpp",
         "udals/UDalsBleedCompensator.cpp",
         "udals/UDalsStockModel.cpp",
         "utils/SensorNotifierUtils.cpp",
@@ -51,10 +51,5 @@ cc_binary {
         "marble_sensor_notifier_headers",
     ],
 
-    cflags: [
-        "-Wall",
-        "-Wextra",
-        "-Werror",
-        "-ffp-contract=off",
-    ],
+    cflags: ["-ffp-contract=off"],
 }

@@ -70,7 +70,6 @@ class UDalsStockModel {
     UdalsGeometry geometry() const { return mGeometry; }
     UdalsRgb maxWhiteRgb() const { return mMaxWhiteRgb; }
     const StockLuxFilterConfig& filterConfig() const { return mFilterConfig; }
-    uint32_t defaultMsgUnknown1() const { return mDefaultMsgUnknown1; }
 
     std::optional<UdalsRgb> samplePixels(const uint8_t* rgba, size_t bufWidth, size_t bufHeight,
                                          size_t stridePixels, int32_t bufLeft,
@@ -153,5 +152,4 @@ class UDalsStockModel {
     std::array<int, 4> mCalMinDbv{};
     LuxConfig mLux{};
     StockLuxFilterConfig mFilterConfig{};
-    uint32_t mDefaultMsgUnknown1 = 2u;
 };

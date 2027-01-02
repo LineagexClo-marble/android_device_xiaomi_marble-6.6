@@ -9,14 +9,16 @@
 #include <cstdint>
 #include <memory>
 
-#include "CwbClient.h"
 #include "SensorNotifier.h"
+#include "CwbClient.h"
 #include "UDalsBleedCompensator.h"
 
-class RawLightNotifier : public SensorNotifier {
+// Compensates the light sensor for the screen content above it, captured using CWB, and reports the
+// result to SSC. Passes on the factory sensor if there is no model.
+class CwbLightNotifier : public SensorNotifier {
   public:
-    explicit RawLightNotifier(sp<ISensorManager> manager);
-    ~RawLightNotifier() override;
+    explicit CwbLightNotifier(sp<ISensorManager> manager);
+    ~CwbLightNotifier() override;
 
   protected:
     void notify() override;

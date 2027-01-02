@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#define LOG_TAG "RawLightNotifier"
+#define LOG_TAG "CwbLightNotifier"
 
-#include "RawLightNotifier.h"
+#include "CwbLightNotifier.h"
 
 #include <android-base/logging.h>
 #include <android-base/unique_fd.h>
@@ -37,15 +37,11 @@ namespace {
 
 constexpr const char kPanelPowerStateNode[] =
         "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/panel_power_state";
-constexpr const char kDynamicFpsNode[] =
-        "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/dynamic_fps";
 constexpr const char kDbvNode[] = "/sys/devices/platform/soc/soc:qcom,dsi-display-primary/dbv";
 constexpr int kPanelPowerOn = 0;
 
 // Xiaomi SSC vendor sensor type for raw ambient light
 constexpr uint32_t kSensorTypeAmbientlightRaw = 33171111;
-// libssccalapi@2.0.so returns 1029 when a sensor does not support a notify type.
-constexpr int kSscMsgUnsupported = 1029;
 
 constexpr int32_t kStockSensorSamplingPeriodUs = 50000;
 constexpr int32_t kPassthroughSensorSamplingPeriodUs = 20000;
@@ -55,13 +51,11 @@ constexpr auto kMaxEnableRetryInterval = std::chrono::milliseconds(10000);
 constexpr uint32_t kMaxConsecutivePollErrors = 10;
 constexpr auto kPollErrorBackoff = std::chrono::milliseconds(100);
 
-class RawLightSensorCallback : public IEventQueueCallback {
+class CwbLightSensorCallback : public IEventQueueCallback {
   public:
-    RawLightSensorCallback(std::shared_ptr<UDalsBleedCompensator> compensator,
-                           std::weak_ptr<CwbClient> cwbClient, float msgUnknown1)
-        : mCompensator(std::move(compensator)),
-          mCwbClient(std::move(cwbClient)),
-          mMsgUnknown1(msgUnknown1) {}
+    CwbLightSensorCallback(std::shared_ptr<UDalsBleedCompensator> compensator,
+                           std::weak_ptr<CwbClient> cwbClient)
+        : mCompensator(std::move(compensator)), mCwbClient(std::move(cwbClient)) {}
 
     Return<void> onEvent(const Event& e) override {
         float reportedLux = 0.0f;
@@ -87,15 +81,8 @@ class RawLightSensorCallback : public IEventQueueCallback {
             reportedLux = e.u.vec4.y;
         }
 
-        _oem_msg msg{};
-        msg.notifyType = REPORT_VALUE;
-        msg.value = reportedLux;
-        msg.notifyTypeFloat = static_cast<float>(msg.notifyType);
-        msg.unknown1 = mMsgUnknown1;
-        msg.unknown2 = 5.0f;
-        msg.sensorType = kSensorTypeAmbientlightRaw;
-
-        const int rc = SscCalApiWrapper::getInstance().processMsg(&msg);
+        const int rc = SscCalApiWrapper::getInstance().sendNotify(
+                kSensorTypeAmbientlightRaw, REPORT_VALUE, reportedLux, 0.0f /* cct */);
         if (rc == 0) {
             if (mCompensator != nullptr) {
                 mCompensator->markReported(reportedLux, resetSeq);
@@ -116,24 +103,12 @@ class RawLightSensorCallback : public IEventQueueCallback {
   private:
     std::shared_ptr<UDalsBleedCompensator> mCompensator;
     std::weak_ptr<CwbClient> mCwbClient;
-    float mMsgUnknown1;
     std::atomic<uint32_t> mConsecutiveReportErrors{0};
 };
 
-int sendDisplayStateMsg(notify_t notifyType, int value) {
-    _oem_msg msg{};
-    msg.sensorType = kSensorTypeAmbientlightRaw;
-    msg.notifyType = notifyType;
-    msg.notifyTypeFloat = static_cast<float>(notifyType);
-    msg.value = static_cast<float>(value);
-    msg.unknown1 = 1.0f;
-    msg.unknown2 = 5.0f;
-    return SscCalApiWrapper::getInstance().processMsg(&msg);
-}
-
 }  // namespace
 
-void RawLightNotifier::updateBacklight(uint32_t rawBacklight) {
+void CwbLightNotifier::updateBacklight(uint32_t rawBacklight) {
     if (mCompensator == nullptr) {
         return;
     }
@@ -144,7 +119,7 @@ void RawLightNotifier::updateBacklight(uint32_t rawBacklight) {
     }
 }
 
-bool RawLightNotifier::setSensorEnabled(bool enable) {
+bool CwbLightNotifier::setSensorEnabled(bool enable) {
     if (enable == mEnabled) {
         return true;
     }
@@ -162,7 +137,7 @@ bool RawLightNotifier::setSensorEnabled(bool enable) {
     return true;
 }
 
-RawLightNotifier::RawLightNotifier(sp<ISensorManager> manager) : SensorNotifier(manager) {
+CwbLightNotifier::CwbLightNotifier(sp<ISensorManager> manager) : SensorNotifier(manager) {
     auto compensator = std::make_shared<UDalsBleedCompensator>();
     UdalsGeometry geo{};
     if (compensator->loadConfig(&geo)) {
@@ -174,21 +149,18 @@ RawLightNotifier::RawLightNotifier(sp<ISensorManager> manager) : SensorNotifier(
         LOG(INFO) << "No UDALS stock model available; running uncompensated passthrough";
     }
 
-    const float msgUnknown1 = static_cast<float>(
-            (mCompensator != nullptr) ? mCompensator->model().defaultMsgUnknown1() : 2u);
     const char* sensorType = (mCompensator != nullptr) ? "xiaomi.sensor.ambientlight.raw"
                                                        : "xiaomi.sensor.ambientlight.factory";
-    initializeSensorQueue(sensorType, false,
-                          new RawLightSensorCallback(mCompensator, mCwbClient, msgUnknown1));
+    initializeSensorQueue(sensorType, false, new CwbLightSensorCallback(mCompensator, mCwbClient));
 }
 
-RawLightNotifier::~RawLightNotifier() {
+CwbLightNotifier::~CwbLightNotifier() {
     deactivate();
 }
 
-void RawLightNotifier::notify() {
+void CwbLightNotifier::notify() {
     if (mQueue == nullptr) {
-        LOG(DEBUG) << "Raw light sensor queue unavailable, skipping RawLightNotifier";
+        LOG(DEBUG) << "Light sensor queue unavailable, skipping CwbLightNotifier";
         mActive = false;
         return;
     }
@@ -205,12 +177,6 @@ void RawLightNotifier::notify() {
         PLOG(WARNING) << "failed to open " << kDbvNode;
     }
 
-    android::base::unique_fd fpsFd;
-    fpsFd.reset(open(kDynamicFpsNode, O_RDONLY));
-    if (fpsFd.get() == -1) {
-        PLOG(WARNING) << "failed to open " << kDynamicFpsNode;
-    }
-
     std::vector<struct pollfd> pollfds;
     pollfds.push_back({.fd = powerFd.get(), .events = POLLERR | POLLPRI, .revents = POLLPRI});
     int dbvIdx = -1;
@@ -218,21 +184,10 @@ void RawLightNotifier::notify() {
         dbvIdx = static_cast<int>(pollfds.size());
         pollfds.push_back({.fd = dbvFd.get(), .events = POLLERR | POLLPRI, .revents = POLLPRI});
     }
-    int fpsIdx = -1;
-    if (fpsFd.get() != -1) {
-        fpsIdx = static_cast<int>(pollfds.size());
-        pollfds.push_back({.fd = fpsFd.get(), .events = POLLERR | POLLPRI, .revents = POLLPRI});
-    }
 
     bool displayOn = false;
     bool wantDisplayOn = false;
     bool pendingDisable = false;
-    bool powerStateSupported = true;
-    bool fpsSupported = true;
-    int lastPowerVal = -1;
-    int lastFps = -1;
-    int lastSentPower = -1;
-    int lastSentFps = -1;
     int lastSentBrightness = -1;
     std::optional<std::chrono::steady_clock::time_point> nextEnableRetry;
     auto enableRetryDelay = kInitialEnableRetryInterval;
@@ -245,39 +200,16 @@ void RawLightNotifier::notify() {
         // Send BRIGHTNESS = 1 (ON) / 0 (doze/off) on power transitions only (matching stock
         // displayInfoCallback so SSC falls back to hardware ALS in doze without firing
         // synchronous QMI calls on every DBV animation step).
-        const int effBrightness = displayOn ? 1 : 0;
-
-        auto forwardState = [&](notify_t type, const char* name, int value, int& lastSent,
-                                bool* supported) {
-            if ((supported != nullptr && !*supported) || value < 0 || value == lastSent) {
-                return;
-            }
-            const int rc = sendDisplayStateMsg(type, value);
-            if (rc == 0) {
-                lastSent = value;
-            } else if (supported != nullptr && rc == kSscMsgUnsupported) {
-                *supported = false;
-                LOG(INFO) << "Sensor " << kSensorTypeAmbientlightRaw << " does not support " << name
-                          << "; disabling forwarding";
-            } else {
-                LOG(WARNING) << "Failed to forward " << name << "=" << value << ": rc=" << rc;
-            }
-        };
-        auto sendBrightness = [&]() {
-            forwardState(BRIGHTNESS, "BRIGHTNESS", effBrightness, lastSentBrightness, nullptr);
-        };
-
-        if (!displayOn) {
-            sendBrightness();
+        const int brightness = displayOn ? 1 : 0;
+        if (brightness == lastSentBrightness) {
+            return;
         }
-        forwardState(POWER_STATE, "POWER_STATE", lastPowerVal, lastSentPower, &powerStateSupported);
-        forwardState(DISPLAY_FREQUENCY, "DISPLAY_FREQUENCY", lastFps, lastSentFps, &fpsSupported);
-        if (!fpsSupported && fpsIdx >= 0) {
-            pollfds[static_cast<size_t>(fpsIdx)].fd = -1;
-            fpsFd.reset();
-        }
-        if (displayOn) {
-            sendBrightness();
+        const int rc = SscCalApiWrapper::getInstance().sendNotify(
+                kSensorTypeAmbientlightRaw, BRIGHTNESS, static_cast<float>(brightness));
+        if (rc == 0) {
+            lastSentBrightness = brightness;
+        } else {
+            LOG(WARNING) << "Failed to forward BRIGHTNESS=" << brightness << ": rc=" << rc;
         }
     };
 
@@ -370,7 +302,6 @@ void RawLightNotifier::notify() {
         if (pollfds[0].revents & (POLLERR | POLLPRI)) {
             int powerVal = 0;
             if (readInt(pollfds[0].fd, &powerVal)) {
-                lastPowerVal = powerVal;
                 if (powerVal == kPanelPowerOn) {
                     enableRetryDelay = kInitialEnableRetryInterval;
                     enterDisplayOn();
@@ -387,19 +318,6 @@ void RawLightNotifier::notify() {
             if (readInt(pollfds[static_cast<size_t>(dbvIdx)].fd, &dbvVal) && dbvVal >= 0) {
                 if (displayOn) {
                     updateBacklight(static_cast<uint32_t>(dbvVal));
-                }
-            } else {
-                sysfsReadError = true;
-            }
-        }
-
-        if (fpsIdx >= 0 && pollfds[static_cast<size_t>(fpsIdx)].fd >= 0 &&
-            (pollfds[static_cast<size_t>(fpsIdx)].revents & (POLLERR | POLLPRI))) {
-            int fpsVal = 0;
-            if (readInt(pollfds[static_cast<size_t>(fpsIdx)].fd, &fpsVal)) {
-                // dynamic_fps initializes to 0 until the first modeset.
-                if (fpsVal > 0) {
-                    lastFps = fpsVal;
                 }
             } else {
                 sysfsReadError = true;

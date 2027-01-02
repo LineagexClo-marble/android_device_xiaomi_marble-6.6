@@ -171,11 +171,6 @@ def _validate_existing_model(existing, spec):
             return False
     if "sensor_owner" in spec and existing.get("sensor_owner") != spec["sensor_owner"]:
         return False
-    if "msg_unknown1" in spec and _is_strict_int(spec["msg_unknown1"]) and (
-        not _is_strict_int(existing.get("msg_unknown1"))
-        or existing.get("msg_unknown1") != spec["msg_unknown1"]
-    ):
-        return False
     if "normal_max_dbv" in spec and (
         not _is_strict_int(existing.get("normal_max_dbv"))
         or existing.get("normal_max_dbv") != spec["normal_max_dbv"]
@@ -220,14 +215,6 @@ def extract(path, spec):
     }
     if "sensor_owner" in spec:
         model["sensor_owner"] = spec["sensor_owner"]
-    if "msg_unknown1" in spec:
-        spec_u1 = spec["msg_unknown1"]
-        if isinstance(spec_u1, bool):
-            raise ValueError("msg_unknown1 must be a non-negative integer, not bool")
-        raw_u1 = _resolve_scalar(elf, spec_u1)
-        if not math.isfinite(raw_u1) or not raw_u1.is_integer() or raw_u1 < 0:
-            raise ValueError(f"msg_unknown1 must be a non-negative integer, got {raw_u1}")
-        model["msg_unknown1"] = int(raw_u1)
     if "normal_max_dbv" in spec:
         model["normal_max_dbv"] = int(spec["normal_max_dbv"])
     if "input_offset" in spec:
@@ -269,7 +256,6 @@ def fixup_model(ctx, file, file_path, *args, **kwargs):
         'grid': 19,
         'block_size': 5,
         'gamma': {'addr': 0x112350},
-        'msg_unknown1': 2,
         'sensor_owner': 'sns_tcs3701',
         'spatial': [0x116C40, 0x117788, 0x1182D0],
         'input_transform': 'affine',
