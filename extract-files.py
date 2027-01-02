@@ -179,6 +179,15 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace('<UIBCValid>0<', '<UIBCValid>1<')
         .regex_replace('<M4Enable>0<', '<M4Enable>1<')
         .regex_replace('<USB>1<', '<USB>11<'),
+    'vendor/lib64/camera/components/com.mi.node.tsskinbeautifier.so': blob_fixup()
+        .sig_replace(
+            'fa ba 40 f9 00 20 80 52 ff 7f 0b a9 6a 2c 00 94',
+            'fa ba 40 f9 00 a6 81 52 ff 7f 0b a9 6a 2c 00 94',
+        )
+        .sig_replace(
+            'da ba 40 f9 00 20 80 52 f5 5f 00 f9 4c 2c 00 94',
+            'da ba 40 f9 00 a6 81 52 f5 5f 00 f9 4c 2c 00 94',
+        ),
     'vendor/lib64/hw/camera.qcom.so': blob_fixup()
         .add_needed('libcamximageformatutils_shim.so'),
     (
@@ -199,6 +208,28 @@ blob_fixups: blob_fixups_user_type = {
         'android.hardware.graphics.allocator-V1-ndk.so',
         'android.hardware.graphics.allocator-V2-ndk.so',
     ),
+    'vendor/lib64/libcom.xiaomi.grallocutils.so': blob_fixup()
+        .sig_replace(
+            'f8 03 00 2a 00 20 80 52 f5 03 03 aa f6 03 02 2a',
+            'f8 03 00 2a 00 a6 81 52 f5 03 03 aa f6 03 02 2a',
+        )
+        .sig_replace(
+            'fa 03 00 2a 00 20 80 52 f5 03 05 aa f6 03 04 2a',
+            'fa 03 00 2a 00 a6 81 52 f5 03 05 aa f6 03 04 2a',
+        )
+        .sig_replace(
+            '7b 01 00 94 00 20 80 52 ff 0b 00 f9 40 01 00 94',
+            '7b 01 00 94 00 a6 81 52 ff 0b 00 f9 40 01 00 94',
+        ),
+    'vendor/lib64/libcom.xiaomi.mawutils.so': blob_fixup()
+        .sig_replace(
+            'a8 02 40 b9 00 20 80 52 7f 02 00 f9 ff 23 02 29',
+            'a8 02 40 b9 00 a6 81 52 7f 02 00 f9 ff 23 02 29',
+        )
+        .sig_replace(
+            'f7 03 00 2a 00 20 80 52 f5 03 02 2a f6 03 01 2a',
+            'f7 03 00 2a 00 a6 81 52 f5 03 02 2a f6 03 01 2a',
+        ),
     'vendor/lib64/libdisplayqos.so': blob_fixup()
         .sig_replace(
             '68 00 b0 52', # 0x80030000 (parrot)
